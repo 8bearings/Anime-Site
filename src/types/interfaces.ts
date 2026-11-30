@@ -93,6 +93,51 @@ export interface AnimeByIdResponse {
   data: AnimeShow
 }
 
+export interface AnimeRecommendationEntry {
+  mal_id: number
+  url: string
+  images: {
+    jpg: {
+      image_url: string
+      small_image_url: string
+      large_image_url: string
+    }
+  }
+  title: string
+}
+
+export interface AnimeRecommendation {
+  entry: AnimeRecommendationEntry
+  url: string
+  votes: number
+}
+
+export interface AnimeRecommendationsResponse {
+  data: AnimeRecommendation[]
+}
+
+export interface WatchedEntry {
+  mal_id: number
+  title: string
+  image: string
+  addedAt: number
+}
+
+export interface RecommendationCandidate {
+  mal_id: number
+  title: string
+  image: string
+  seedCount: number
+  votes: number
+}
+
+export interface WatchedContextType {
+  watched: WatchedEntry[]
+  addToWatched: (show: AnimeShow) => void
+  removeFromWatched: (showId: number) => void
+  isWatched: (showId: number) => boolean
+}
+
 export interface SeasonArchiveEntry {
   year: number
   seasons: string[]

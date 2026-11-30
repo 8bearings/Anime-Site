@@ -23,6 +23,7 @@ import {
   buildAnimeQuery,
   ApiError,
   getRandomAnime,
+  SEARCH_PAGE_SIZE,
 } from '../services/api'
 import {
   AnimeShow,
@@ -154,7 +155,11 @@ export function Home() {
           break
         case 'search':
           result = await searchAnime(
-            buildAnimeQuery({ q: query, ...activeFiltersRef.current }),
+            buildAnimeQuery({
+              q: query,
+              ...activeFiltersRef.current,
+              limit: SEARCH_PAGE_SIZE,
+            }),
             pageNum,
           )
           break

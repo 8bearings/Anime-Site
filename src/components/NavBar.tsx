@@ -26,6 +26,9 @@ export function NavBar({ onRefresh }: NavBarProps) {
         <Link to='/favorites' className='nav-link'>
           Favorites
         </Link>
+        <Link to='/watched' className='nav-link'>
+          Watched
+        </Link>
       </div>
     </nav>
   )

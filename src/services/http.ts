@@ -25,14 +25,47 @@ const cache = new Map<string, { data: unknown; expires: number }>()
 // exceed the public API rate limits.
 
 const MIN_INTERVAL = 350 // ms between outgoing requests
+const RATE_WINDOW = 60 * 1000
+const MAX_REQUESTS_PER_WINDOW = 55
 let lastRequestTime = 0
+const requestStartTimes: number[] = []
 let chain: Promise<unknown> = Promise.resolve()
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+async function waitForRequestSlot(): Promise<void> {
+  while (true) {
+    const now = Date.now()
+    while (
+      requestStartTimes.length > 0 &&
+      now - requestStartTimes[0] >= RATE_WINDOW
+    ) {
+      requestStartTimes.shift()
+    }
+
+    const spacingWait = Math.max(0, lastRequestTime + MIN_INTERVAL - now)
+    const windowWait =
+      requestStartTimes.length >= MAX_REQUESTS_PER_WINDOW
+        ? requestStartTimes[0] + RATE_WINDOW - now
+        : 0
+    const wait = Math.max(spacingWait, windowWait)
+
+    if (wait <= 0) {
+      const startedAt = Date.now()
+      requestStartTimes.push(startedAt)
+      lastRequestTime = startedAt
+      return
+    }
+
+    await sleep(wait)
+  }
+}
 
 function scheduleFetch(url: string): Promise<Response> {
   const run = async () => {
-    const wait = Math.max(0, lastRequestTime + MIN_INTERVAL - Date.now())
-    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
-    lastRequestTime = Date.now()
+    await waitForRequestSlot()
     return fetch(url)
   }
 

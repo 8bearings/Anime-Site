@@ -4,6 +4,7 @@ import { getAnimeById, getAnimeStreaming } from '../services/api'
 import { AnimeShow, StreamingService } from '../types/interfaces'
 import { getDisplayTitle } from '../services/helper'
 import { useShowContext } from '../contexts/ShowContext'
+import { useWatchedContext } from '../contexts/WatchedContext'
 import '../css/AnimeDetail.css'
 import '../css/ShowCard.css'
 
@@ -11,6 +12,7 @@ export function AnimeDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const context = useShowContext()
+  const watchedContext = useWatchedContext()
 
   const [show, setShow] = useState<AnimeShow | null>(null)
   const [loading, setLoading] = useState(true)
@@ -65,6 +67,7 @@ export function AnimeDetail() {
 
   const displayTitle = getDisplayTitle(show)
   const favorite = context?.isFavorite(show.mal_id)
+  const watched = watchedContext?.isWatched(show.mal_id) ?? false
   const hasTrailer = !!show.trailer?.embed_url
   const trailerId = show.trailer?.embed_url?.split('/embed/')[1]?.split('?')[0]
 
@@ -106,17 +109,31 @@ export function AnimeDetail() {
           )}
           {show.rating && <p><strong>Rating:</strong> {show.rating}</p>}
 
-          {context && (
+          {(context || watchedContext) && (
             <div className='detail-actions'>
-              <button
-                className={`detail-fav-btn${favorite ? ' active' : ''}`}
-                onClick={() => {
-                  if (favorite) context.removeFromFavorites(show.mal_id)
-                  else context.addToFavorites(show)
-                }}
-              >
-                {favorite ? '♥ Saved' : '♥ Save to Favorites'}
-              </button>
+              {context && (
+                <button
+                  className={`detail-fav-btn${favorite ? ' active' : ''}`}
+                  onClick={() => {
+                    if (favorite) context.removeFromFavorites(show.mal_id)
+                    else context.addToFavorites(show)
+                  }}
+                >
+                  {favorite ? '♥ Saved' : '♥ Save to Favorites'}
+                </button>
+              )}
+              {watchedContext && (
+                <button
+                  className={`detail-watched-btn${watched ? ' active' : ''}`}
+                  onClick={() => {
+                    if (watched) watchedContext.removeFromWatched(show.mal_id)
+                    else watchedContext.addToWatched(show)
+                  }}
+                  aria-pressed={watched}
+                >
+                  {watched ? '✓ Watched' : 'Mark watched'}
+                </button>
+              )}
             </div>
           )}
 

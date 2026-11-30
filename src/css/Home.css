@@ -478,6 +478,12 @@
   cursor: pointer;
 }
 
+@media (max-width: 768px) {
+  .season-picker select {
+    font-size: 16px;
+  }
+}
+
 .season-go-btn {
   padding: 0.3rem 0.9rem;
   background: #0ec801;

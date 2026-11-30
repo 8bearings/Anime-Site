@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ShowCardProps, StreamingService } from '../types/interfaces'
 import '../css/ShowCard.css'
 import { useShowContext } from '../contexts/ShowContext'
+import { useWatchedContext } from '../contexts/WatchedContext'
 import { getAnimeStreaming } from '../services/api'
 import { getDisplayTitle } from '../services/helper'
 
@@ -11,6 +12,10 @@ export function ShowCard({ show }: ShowCardProps) {
   if (!context) {
     throw new Error('ShowCard must be used within a ShowProvider')
   }
+  const watchedContext = useWatchedContext()
+  if (!watchedContext) {
+    throw new Error('ShowCard must be used within a WatchedProvider')
+  }
 
   const showImg = show.images.jpg.large_image_url
   const showFromYear = show.aired.prop.from.year || '?'
@@ -18,6 +23,8 @@ export function ShowCard({ show }: ShowCardProps) {
 
   const { isFavorite, addToFavorites, removeFromFavorites } = context
   const favorite = isFavorite(show.mal_id)
+  const { isWatched, addToWatched, removeFromWatched } = watchedContext
+  const watched = isWatched(show.mal_id)
 
   const [isExpanded, setIsExpanded] = useState<boolean>(false)
   const [isSynopsisExpanded, setIsSynopsisExpanded] = useState<boolean>(false)
@@ -64,6 +71,7 @@ export function ShowCard({ show }: ShowCardProps) {
   }
 
   function toggleSynopsis() {
+    if (!isSynopsisExpanded) setTrailerPlaying(false)
     setIsSynopsisExpanded((prev) => !prev)
   }
 
@@ -72,6 +80,13 @@ export function ShowCard({ show }: ShowCardProps) {
     e.stopPropagation()
     if (favorite) removeFromFavorites(show.mal_id)
     else addToFavorites(show)
+  }
+
+  function onWatchedClick(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault()
+    e.stopPropagation()
+    if (watched) removeFromWatched(show.mal_id)
+    else addToWatched(show)
   }
 
   function onShareClick(e: React.MouseEvent<HTMLButtonElement>) {
@@ -138,6 +153,27 @@ export function ShowCard({ show }: ShowCardProps) {
           </span>
         </button>
         <button
+          className={`watched-btn ${watched ? 'active' : ''}`}
+          onClick={onWatchedClick}
+          onKeyDown={(e) => e.stopPropagation()}
+          aria-label={watched ? 'Remove from watched' : 'Mark as watched'}
+          aria-pressed={watched}
+          title={watched ? 'Remove from watched' : 'Mark as watched'}
+        >
+          <svg
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='1.8'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z' />
+            <circle cx='12' cy='12' r='3' />
+          </svg>
+        </button>
+        <button
           className={`favorite-btn ${favorite ? 'active' : ''}`}
           onClick={onFavClick}
         >
@@ -172,9 +208,13 @@ export function ShowCard({ show }: ShowCardProps) {
       </div>
 
       <div className='show-details'>
-        <div className='show-details-flex'>
+        <div
+          className={`show-details-flex${
+            isSynopsisExpanded ? ' synopsis-open' : ''
+          }`}
+        >
           {/* Trailer — click-to-play thumbnail, only when expanded and available */}
-          {hasTrailer && (
+          {hasTrailer && !isSynopsisExpanded && (
             <div
               className='trailer-section'
               onClick={(e) => e.stopPropagation()}
@@ -233,6 +273,15 @@ export function ShowCard({ show }: ShowCardProps) {
               {isSynopsisExpanded ? 'Show Less' : 'Show More'}
             </button>
           )}
+
+          <button
+            className={`watched-toggle${watched ? ' active' : ''}`}
+            onClick={onWatchedClick}
+            onKeyDown={(e) => e.stopPropagation()}
+            aria-pressed={watched}
+          >
+            {watched ? '✓ Watched' : 'Mark watched'}
+          </button>
 
           <div
             className={`not-synopsis-details-wrapper${

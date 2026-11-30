@@ -2,6 +2,7 @@ import {
   StreamingResponse,
   AnimeListResponse,
   AnimeByIdResponse,
+  AnimeRecommendationsResponse,
   SeasonArchiveResponse,
 } from '../types/interfaces'
 import { apiFetch, ApiError } from './http'
@@ -10,6 +11,7 @@ export { BASE_URL, ApiError } from './http'
 
 // --- Tenrai resilience ---
 const DEFAULT_LIST_LIMIT = 24
+export const SEARCH_PAGE_SIZE = 50
 
 function shouldFallbackPopularError(err: unknown): boolean {
   if (err instanceof ApiError) {
@@ -90,6 +92,14 @@ export const getPopularAnime = async (
 
 export const getAnimeById = async (id: number): Promise<AnimeByIdResponse> => {
   return apiFetch<AnimeByIdResponse>(`/anime/${id}`)
+}
+
+export const getAnimeRecommendations = async (
+  id: number,
+): Promise<AnimeRecommendationsResponse> => {
+  return apiFetch<AnimeRecommendationsResponse>(
+    `/anime/${id}/recommendations?sfw`,
+  )
 }
 
 export const getAnimeStreaming = async (

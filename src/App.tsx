@@ -4,6 +4,8 @@ import { Home } from './pages/Home'
 import { AnimeDetail } from './pages/AnimeDetail'
 import { NavBar } from './components/NavBar'
 import { ShowProvider } from './contexts/ShowContext'
+import { WatchedProvider } from './contexts/WatchedContext'
+import { Watched } from './pages/Watched'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 
@@ -17,14 +19,17 @@ function App() {
 
   return (
     <ShowProvider>
-      <NavBar onRefresh={handleRefresh} />
-      <main className='main-content'>
-        <Routes location={location} key={location.pathname}>
-          <Route path='/' element={<Home key={refreshKey} />} />
-          <Route path='/favorites' element={<Favorites />} />
-          <Route path='/anime/:id' element={<AnimeDetail />} />
-        </Routes>
-      </main>
+      <WatchedProvider>
+        <NavBar onRefresh={handleRefresh} />
+        <main className='main-content'>
+          <Routes location={location} key={location.pathname}>
+            <Route path='/' element={<Home key={refreshKey} />} />
+            <Route path='/favorites' element={<Favorites />} />
+            <Route path='/watched' element={<Watched />} />
+            <Route path='/anime/:id' element={<AnimeDetail />} />
+          </Routes>
+        </main>
+      </WatchedProvider>
     </ShowProvider>
   )
 }

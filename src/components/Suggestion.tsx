@@ -1,7 +1,12 @@
 import '../css/Suggestion.css'
 import React, { useState, useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { SuggestionProps, ActiveFilters } from '../types/interfaces'
-import { searchAnime, buildAnimeQuery } from '../services/api'
+import {
+  searchAnime,
+  buildAnimeQuery,
+  SEARCH_PAGE_SIZE,
+} from '../services/api'
 import { genreOptions } from '../services/helper'
 
 const SORT_OPTIONS = [
@@ -83,7 +88,9 @@ export const Suggestion: React.FC<SuggestionProps> = ({ onSuggest, onFiltersChan
     setError(null)
 
     try {
-      const searchResults = await searchAnime(buildAnimeQuery(currentFilters))
+      const searchResults = await searchAnime(
+        buildAnimeQuery({ ...currentFilters, limit: SEARCH_PAGE_SIZE }),
+      )
 
       if (searchResults.data && searchResults.data.length > 0) {
         onSuggest(searchResults.data)
@@ -137,7 +144,20 @@ export const Suggestion: React.FC<SuggestionProps> = ({ onSuggest, onFiltersChan
       </button>
 
       <div className={`show-suggestion ${isOpen ? 'active' : ''}`}>
-        <h2>It's Time to Find!</h2>
+        <div className='suggestion-heading'>
+          <h2>Find your next anime</h2>
+          <p>Choose a few filters, or start with your watch history.</p>
+        </div>
+
+        <Link to='/watched' className='watched-recommendations-link'>
+          <span className='watched-recommendations-copy'>
+            <strong>Get suggestions from your watch history</strong>
+            <span>Personalized picks based on shows you’ve watched</span>
+          </span>
+          <span className='watched-recommendations-arrow' aria-hidden='true'>
+            →
+          </span>
+        </Link>
 
         <div className='suggestion-grid'>
         {/* ── Sort ── */}
@@ -316,14 +336,27 @@ export const Suggestion: React.FC<SuggestionProps> = ({ onSuggest, onFiltersChan
         </div>
         </div>
 
-        <button onClick={handleSuggest} disabled={loading}>
-          {loading ? 'Loading...' : 'Suggest Shows'}
-        </button>
-        <button onClick={clearSelections} className='clear-selections-button'>
-          Clear Selections
-        </button>
+        <div className='suggestion-actions'>
+          <button
+            onClick={handleSuggest}
+            className='suggestion-submit'
+            disabled={loading}
+          >
+            {loading ? 'Finding shows…' : 'Suggest Shows'}
+          </button>
+          <button
+            onClick={clearSelections}
+            className='clear-selections-button'
+          >
+            Clear filters
+          </button>
+        </div>
 
-        {error && <p className='error-message'>{error}</p>}
+        {error && (
+          <p className='error-message' role='alert'>
+            {error}
+          </p>
+        )}
       </div>
     </div>
   )
